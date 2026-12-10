@@ -3,7 +3,10 @@
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6-luna",
   "defaultThinkingLevel": "medium",
+
+  "// telemetry": "Pi 1.7+ ignores this setting; pi-skillful still reads false to disable its ping.",
   "enableInstallTelemetry": false,
+
   "enableAnalytics": false,
   "editorPaddingX": 1,
   "tuiMode": "regular",
