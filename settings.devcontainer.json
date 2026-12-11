@@ -41,7 +41,7 @@
       ]
     },
     "npm:@luxusai/pi-hindsight@0.13.0",
-    "npm:pi-context-view@0.9.1",
+    "npm:pi-context-view@0.10.0",
     "npm:pi-web-access@0.48.0"
   ],
   "skillful": {
