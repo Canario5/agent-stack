@@ -45,6 +45,7 @@ Run `/ponytail` to turn Ponytail on if it is off, or report the current level if
 | `/ponytail-debt` | You want to find deferred `shortcut:` comments and legacy `ponytail:` markers. |
 | `/ponytail-gain` | You want Ponytail's benchmark impact summary. |
 | `/ponytail-help` | You want the command quick reference. |
+| `/ponytail-task-to-pr` | You want Ponytail to implement a task on its own branch, open a PR, and run review rounds. |
 
 ### Notes
 

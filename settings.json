@@ -32,7 +32,7 @@
     "npm:@micuintus/llm-wiki@1.4.12",
     "npm:pi-skillful@0.5.3",
     {
-      "source": "npm:@dietrichgebert/ponytail@5.3.3",
+      "source": "npm:@dietrichgebert/ponytail@5.4.0",
       "skills": [
         "skills/ponytail/SKILL.md",
         "skills/ponytail-audit/SKILL.md",
