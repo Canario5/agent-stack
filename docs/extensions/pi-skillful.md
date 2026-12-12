@@ -6,12 +6,13 @@
 
 ### What it adds
 
-`pi-skillful` adds three skill-focused workflow improvements:
+`pi-skillful` adds skill-focused workflow improvements:
 
 a. progressive loading of `.agents/skills/` from ancestor directories above the git repository root
 b. inline `/skill:name` invocation anywhere in a prompt, including multiple skills in one prompt
 c. selected global or project skills (not skills in package!) can be hidden from the model's automatic skill-discovery prompt to reduce prompt context
  d. selected global or project skills can be toggled on or off directly in the current Pi session
+e. Structured skill visibility updates and session toggles using Pi 1.10.0's `systemPromptOptions.skills` API.
 
 > **Important:** `hiddenSkills` does not affect skills bundled by Pi packages. Package skills remain advertised and still consume their catalog-description context; use package filtering to stop loading them.
 
@@ -71,4 +72,4 @@ Configured slots appear on the prompt editor border. Press `alt+1` through `alt+
 - Hidden skills show in Pi's startup skill list with the error color.
 - `/new` preserves the current toggle state; resuming, forking, cloning, reloading, or restarting Pi resets toggles from settings.
 - When a project settings file contains only `skillful` settings and the project override is removed, `.pi/settings.json` is deleted instead of leaving an empty settings file behind.
-- `pi-skillful` 0.5.3 has install telemetry to `mocito.dev`, reporting its package name/version and a bounded runtime `User-Agent` once per version. Pi 1.7 removed Pi's own install telemetry, but `pi-skillful` still reads `enableInstallTelemetry` directly from settings: set it to `false` to disable this package's ping. `PI_TELEMETRY=0`, `PI_OFFLINE=1`, or CI also disables it.
+- `pi-skillful` install telemetry reports its package name/version and a bounded runtime `User-Agent` to `mocito.dev` once per version. Pi 1.7 removed Pi's own install telemetry, but `pi-skillful` still reads `enableInstallTelemetry` directly from settings: set it to `false` to disable this package's ping. `PI_TELEMETRY=0`, `PI_OFFLINE=1`, or CI also disables it.
