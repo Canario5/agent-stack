@@ -30,7 +30,7 @@
     "npm:@firstpick/pi-skill-code-quality@0.2.1",
     "npm:@firstpick/pi-skill-repo-explorer@0.2.5",
     "npm:@micuintus/llm-wiki@1.4.12",
-    "npm:pi-skillful@0.5.4",
+    "npm:pi-skillful@0.5.5",
     {
       "source": "npm:@dietrichgebert/ponytail@5.4.0",
       "skills": [
