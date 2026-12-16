@@ -4,7 +4,11 @@
 - **Purpose:** Replaces Pi's default file tools with hashline-based ones. You get `LINE:HASH` anchors, structural file maps, symbol reads, better grep output, and `ast_search` for structural code search.
 - **Full docs:** [pi-hashline-readmap README](https://github.com/coctostan/pi-hashline-readmap#readme)
 
-### What it changes
+### Ask Pi to find and edit code
+
+> Find the `App` component, show its structure and explain where it updates state.
+
+Pi uses the replacement file tools automatically. Each `LINE:HASH` identifies the text Pi read. If an edit fails because the file changed, have Pi read it again before retrying.
 
 `pi-hashline-readmap` replaces Pi's built-in:
 - `read`
@@ -19,11 +23,7 @@ It also adds or improves:
 - optional `nu` (deprecated, still available)
 - compressed `bash` output for noisier commands
 
-### Usage
-
-Mostly automatic. Once installed, Pi uses the replaced tools directly.
-
-Useful patterns:
+These are tool calls Pi can make, not shell commands:
 - `read({ path: "src/App.tsx", map: true })` — read file and append a structure map
 - `read({ path: "src/App.tsx", symbol: "App" })` — read one symbol only
 - `grep({ pattern: "useState", path: "src" })` — get anchored grep results
@@ -40,17 +40,8 @@ Useful extras if you want better fallbacks and nicer output:
 
 The stack's `mise.toml` installs the cross-platform `ast-grep`, `fd`, difftastic, ShellCheck, and `yq` binaries wherever Pi runs. See the [Mise notes](../external-utilities/mise.md). `scc` stays opt-in.
 
-**Important**: Universal Ctags is the exception: install it separately only if you need fallback symbol maps. It is not currently pinned in `mise.toml` because its maintained release layout is not consistent across platforms:
+Install Universal Ctags separately only if you need fallback symbol maps:
 
 - Windows: `winget install --id UniversalCtags.Ctags --exact`
 - macOS: `brew install universal-ctags`
 - Linux: use the distribution package, for example `apt install universal-ctags`
-
-This exception is not Renovate-tracked by this repository.
-
-### Notes
-
-- Good when you want safer edits and easier navigation in larger files.
-- `read`, `grep`, `ast_search`, and `write` results can feed follow-up edits.
-- `bash` output passes through Pi's output (with ANSI codes stripped) plus tool-use hints; it is no longer compressed or trimmed by this extension. Pi may still truncate oversized output.
-- The LLM automatically sees compact tool-use rules before calling tools, which helps it avoid invalid combinations. The detailed `prompts/*.md` files are reference docs; changing them alone does not change what the LLM sees.
