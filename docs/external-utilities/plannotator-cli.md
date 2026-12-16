@@ -1,15 +1,15 @@
 ## Plannotator CLI
 
 - **Command:** `plannotator`
-- **Used by:** Non-Pi Plannotator hook integrations.
+- **Used by:** Pi’s Inbox command, optional CLI skills and external hooks.
 - **Scope:** User-level CLI, not a Pi extension package.
 - **Full docs:** [Plannotator installation guide](https://plannotator.ai/docs/getting-started/installation/)
 
 ### What it adds
 
-The Plannotator CLI opens the local browser UI for plan review, markdown/file annotation, assistant-message annotation, code review, archived sessions, and the Plannotator Inbox (`plannotator inbox`) for agent messages, questions, files, and guided reviews.
+[Pi’s built-in reviews](../extensions/plannotator-pi-extension.md) work without the CLI. Install it for Inbox or tools that run `plannotator` directly.
 
-For Pi’s built-in slash commands and optional Inbox tool, use [`@plannotator/pi-extension`](../extensions/plannotator-pi-extension.md). Running `plannotator inbox` interactively also connects detected agent integrations by default; set `PLANNOTATOR_INBOX_CONNECT=0` to skip that step. The CLI can also start the Inbox directly, or be used by external hooks that shell out to `plannotator ...`.
+Running `plannotator inbox` interactively connects detected agent integrations by default. Set `PLANNOTATOR_INBOX_CONNECT=0` first to skip that step.
 
 ### Installation
 
@@ -31,7 +31,7 @@ irm https://plannotator.ai/install.ps1 | iex
 
 ### Related skills
 
-Install [optional Plannotator skills](../skills/plannotator-extra-skills.md) separately with:
+Use `/skill:plannotator` in Pi for the CLI reference. Install the [extra skills](https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra) separately:
 
 ```bash
 npx skills add backnotprop/plannotator/apps/skills/extra --agent pi --copy -y

@@ -23,15 +23,13 @@ After entering, Pi drafts a Markdown plan and submits it with `plannotator_submi
 
 **Execution order:** The tool uses `executionMode: "sequential"` so it finishes before later calls in the same batch. Pi should enter plan mode and wait for confirmation before continuing. If entry fails, later calls are not automatically cancelled.
 
-**Approval caveat:** The connector requires an interactive session. In Plannotator 0.28.23, missing review UI files can still cause automatic approval. During normal use, you review and approve the plan in your browser.
+**Wait for a human decision.** The connector requires interactive Pi, but missing browser assets can still cause automatic approval. If Plannotator warns that review is unavailable, stop and restore the UI before continuing.
 
 ## Verify
 
 In a fresh, interactive Pi session, ask for a small but nontrivial change and tell Pi to plan first. Confirm that it calls `plannotator_control`, Plannotator opens a plan review, and Pi waits for your decision. Reject or comment once; Pi should revise the plan without implementing it. Approve only when ready.
 
-A successful status response alone does not verify the browser review or approval workflow. The connector requires an interactive session and a working Plannotator extension; plan mode is a workflow guard, not a shell or OS security boundary.
-
-The connector uses Plannotator's documented `plannotator:request` event API and was checked with Pi 1.3.0 and Plannotator 0.28.23. Compatibility with later versions is not guaranteed.
+The connector uses Plannotator’s `plannotator:request` event. A status of `executing` doesn’t prove approval. [Plan mode](./plannotator-pi-extension.md) doesn’t block shell commands.
 
 ## Remove
 
