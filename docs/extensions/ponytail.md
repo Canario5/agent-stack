@@ -40,7 +40,7 @@ Run `/ponytail` to turn Ponytail on if it is off, or report the current level if
 
 | Command | Use when |
 |---|---|
-| `/ponytail-review` | You want a delete-list for unnecessary complexity in the current diff. |
+| `/ponytail-review` | Check a change and the code it touches for bugs, missing tests and needless complexity. |
 | `/ponytail-audit` | You want a whole-repository over-engineering audit. |
 | `/ponytail-debt` | You want to find deferred `shortcut:` comments and legacy `ponytail:` markers. |
 | `/ponytail-gain` | You want Ponytail's benchmark impact summary. |
