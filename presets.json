@@ -2,7 +2,7 @@
   "nano": {
     "excludeTools": [
       "subagent",
-      "subagent_wait",
+      "subagents_enable",
       "subagent_supervisor",
       "mcp",
       "litellm_skill_create",
@@ -20,7 +20,7 @@
   "standard": {
     "excludeTools": [
       "subagent",
-      "subagent_wait",
+      "subagents_enable",
       "subagent_supervisor",
       "mcp",
       "litellm_skill_create",

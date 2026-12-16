@@ -7,7 +7,7 @@
  *
  * Config files (merged, project takes precedence):
  * - ~/.pi/agent/presets.json (global)
- * - <cwd>/.pi/presets.json (project-local)
+ * - <cwd>/.pi/presets.json (trusted projects only)
  *
  * Example presets.json:
  * ```json
@@ -35,7 +35,7 @@
  * - `/preset implement` - switch to implement preset directly
  * - `Ctrl+Shift+U` - cycle through presets
  *
- * CLI flags always override preset values.
+ * An explicit --preset takes precedence over the saved session selection.
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -69,9 +69,9 @@ interface PresetsConfig {
  * Load presets from config files.
  * Project-local presets override global presets with the same name.
  */
-function loadPresets(cwd: string): PresetsConfig {
+function loadPresets(ctx: ExtensionContext): PresetsConfig {
 	const globalPath = join(getAgentDir(), "presets.json");
-	const projectPath = join(cwd, CONFIG_DIR_NAME, "presets.json");
+	const projectPath = join(ctx.cwd, CONFIG_DIR_NAME, "presets.json");
 
 	let globalPresets: PresetsConfig = {};
 	let projectPresets: PresetsConfig = {};
@@ -87,7 +87,7 @@ function loadPresets(cwd: string): PresetsConfig {
 	}
 
 	// Load project presets
-	if (existsSync(projectPath)) {
+	if (ctx.isProjectTrusted() && existsSync(projectPath)) {
 		try {
 			const content = readFileSync(projectPath, "utf-8");
 			projectPresets = JSON.parse(content);
@@ -101,9 +101,10 @@ function loadPresets(cwd: string): PresetsConfig {
 }
 
 interface OriginalState {
-	model: Model<Api> | undefined;
-	thinkingLevel: "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
-	tools: string[];
+	model?: Model<Api>;
+	thinkingLevel?: ReturnType<ExtensionAPI["getThinkingLevel"]>;
+	hidden: string[];
+	enabled: string[];
 }
 
 export default function presetExtension(pi: ExtensionAPI) {
@@ -118,23 +119,47 @@ export default function presetExtension(pi: ExtensionAPI) {
 		type: "string",
 	});
 
-	/**
-	 * Apply a preset configuration.
-	 */
-	async function applyPreset(name: string, preset: Preset, ctx: ExtensionContext): Promise<boolean> {
-		// Snapshot state before the first preset is applied (i.e. only when transitioning from no-preset)
-		if (activePresetName === undefined) {
-			originalState = {
-				model: ctx.model,
-				thinkingLevel: pi.getThinkingLevel(),
-				tools: pi.getActiveTools(),
-			};
-		}
+	// Undo only our last tool changes. Other extensions may have activated or
+	// deactivated tools since then. Registered tools aren't necessarily active.
+	function applyTools(state: OriginalState, preset?: Preset) {
+		const current = new Set(pi.getActiveTools());
+		const baseline = new Set(current);
+		for (const name of state.enabled) baseline.delete(name);
+		for (const name of state.hidden) baseline.add(name);
 
+		const registered = new Set(pi.getAllTools().map((tool) => tool.name));
+		const next = new Set(preset?.tools ?? baseline);
+		for (const name of preset?.excludeTools ?? []) next.delete(name);
+		for (const name of next) if (!registered.has(name)) next.delete(name);
+
+		state.hidden = [...baseline].filter((name) => registered.has(name) && !next.has(name));
+		state.enabled = [...next].filter((name) => !baseline.has(name));
+		if (current.size !== next.size || [...current].some((name) => !next.has(name))) {
+			pi.setActiveTools([...next]);
+		}
+	}
+
+	async function clearPreset(ctx: ExtensionContext) {
+		if (!originalState) return;
+		if (originalState.model) await pi.setModel(originalState.model);
+		if (originalState.thinkingLevel) pi.setThinkingLevel(originalState.thinkingLevel);
+		applyTools(originalState);
+		originalState = undefined;
+		activePresetName = undefined;
+		activePreset = undefined;
+		pi.appendEntry("preset-state", { name: null });
+		ctx.ui.notify("Preset cleared", "info");
+		updateStatus(ctx);
+	}
+
+	async function applyPreset(name: string, preset: Preset, ctx: ExtensionContext, save = true) {
+		originalState ??= { hidden: [], enabled: [] };
 		// Apply model if specified
 		if (preset.provider && preset.model) {
 			const model = ctx.modelRegistry.find(preset.provider, preset.model);
 			if (model) {
+				originalState.model ??= ctx.model;
+				originalState.thinkingLevel ??= pi.getThinkingLevel();
 				const success = await pi.setModel(model);
 				if (!success) {
 					ctx.ui.notify(`Preset "${name}": No API key for ${preset.provider}/${preset.model}`, "warning");
@@ -146,29 +171,20 @@ export default function presetExtension(pi: ExtensionAPI) {
 
 		// Apply thinking level if specified
 		if (preset.thinkingLevel) {
+			originalState.thinkingLevel ??= pi.getThinkingLevel();
 			pi.setThinkingLevel(preset.thinkingLevel);
 		}
 
-		// Apply configured tools, or every registered tool minus exclusions.
-		if (preset.tools || preset.excludeTools) {
-			const allToolNames = pi.getAllTools().map((t) => t.name);
-			const requestedTools = preset.tools ?? allToolNames;
-			const validTools = requestedTools.filter((t) => allToolNames.includes(t));
-			const invalidTools = requestedTools.filter((t) => !allToolNames.includes(t));
-			const excludedTools = new Set(preset.excludeTools ?? []);
-
-			if (invalidTools.length > 0) {
-				ctx.ui.notify(`Preset "${name}": Unknown tools: ${invalidTools.join(", ")}`, "warning");
-			}
-
-			pi.setActiveTools(validTools.filter((t) => !excludedTools.has(t)));
+		if (preset.tools) {
+			const registered = new Set(pi.getAllTools().map((tool) => tool.name));
+			const unknown = preset.tools.filter((tool) => !registered.has(tool));
+			if (unknown.length) ctx.ui.notify(`Preset "${name}": Unknown tools: ${unknown.join(", ")}`, "warning");
 		}
+		applyTools(originalState, preset);
 
-		// Store active preset for system prompt injection
+		if (save && activePresetName !== name) pi.appendEntry("preset-state", { name });
 		activePresetName = name;
 		activePreset = preset;
-
-		return true;
 	}
 
 	/**
@@ -272,23 +288,7 @@ export default function presetExtension(pi: ExtensionAPI) {
 
 		if (!result) return;
 
-		if (result === "(none)") {
-			// Clear preset and restore original state
-			activePresetName = undefined;
-			activePreset = undefined;
-			if (originalState) {
-				if (originalState.model) {
-					await pi.setModel(originalState.model);
-				}
-				pi.setThinkingLevel(originalState.thinkingLevel);
-				pi.setActiveTools(originalState.tools);
-			} else {
-				pi.setActiveTools(["read", "bash", "edit", "write"]);
-			}
-			ctx.ui.notify("Preset cleared, defaults restored", "info");
-			updateStatus(ctx);
-			return;
-		}
+		if (result === "(none)") return clearPreset(ctx);
 
 		const preset = presets[result];
 		if (preset) {
@@ -329,22 +329,7 @@ export default function presetExtension(pi: ExtensionAPI) {
 		const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % cycleList.length;
 		const nextName = cycleList[nextIndex];
 
-		if (nextName === "(none)") {
-			activePresetName = undefined;
-			activePreset = undefined;
-			if (originalState) {
-				if (originalState.model) {
-					await pi.setModel(originalState.model);
-				}
-				pi.setThinkingLevel(originalState.thinkingLevel);
-				pi.setActiveTools(originalState.tools);
-			} else {
-				pi.setActiveTools(["read", "bash", "edit", "write"]);
-			}
-			ctx.ui.notify("Preset cleared, defaults restored", "info");
-			updateStatus(ctx);
-			return;
-		}
+		if (nextName === "(none)") return clearPreset(ctx);
 
 		const preset = presets[nextName];
 		if (!preset) return;
@@ -396,46 +381,26 @@ export default function presetExtension(pi: ExtensionAPI) {
 		}
 	});
 
-	// Initialize on session start
-	pi.on("session_start", async (_event, ctx) => {
-		// Load presets from config files
-		presets = loadPresets(ctx.cwd);
+	pi.on("session_start", async (event, ctx) => {
+		presets = loadPresets(ctx);
+		originalState = undefined;
+		activePresetName = undefined;
+		activePreset = undefined;
 
-		// Check for --preset flag
-		const presetFlag = pi.getFlag("preset");
-		if (typeof presetFlag === "string" && presetFlag) {
-			const preset = presets[presetFlag];
-			if (preset) {
-				await applyPreset(presetFlag, preset, ctx);
-				ctx.ui.notify(`Preset "${presetFlag}" activated`, "info");
+		// Older sessions wrote a name on every turn. A null name records a clear.
+		const entry = ctx.sessionManager.getBranch().reverse().find(
+			(item) => item.type === "custom" && item.customType === "preset-state",
+		);
+		const saved = entry?.type === "custom" ? (entry.data as { name?: unknown } | undefined)?.name : undefined;
+		const flag = event.reason === "startup" ? pi.getFlag("preset") : undefined;
+		const name = typeof flag === "string" && flag ? flag : saved;
+		if (typeof name === "string" && name) {
+			if (Object.hasOwn(presets, name)) {
+				await applyPreset(name, presets[name], ctx, name !== saved);
 			} else {
-				const available = Object.keys(presets).join(", ") || "(none defined)";
-				ctx.ui.notify(`Unknown preset "${presetFlag}". Available: ${available}`, "warning");
+				ctx.ui.notify(`Preset "${name}" not found. Use /preset to choose another.`, "warning");
 			}
 		}
-
-		// Restore preset from session state
-		const entries = ctx.sessionManager.getEntries();
-		const presetEntry = entries
-			.filter((e: { type: string; customType?: string }) => e.type === "custom" && e.customType === "preset-state")
-			.pop() as { data?: { name: string } } | undefined;
-
-		if (presetEntry?.data?.name && !presetFlag) {
-			const preset = presets[presetEntry.data.name];
-			if (preset) {
-				activePresetName = presetEntry.data.name;
-				activePreset = preset;
-				// Don't re-apply model/tools on restore, just keep the name for instructions
-			}
-		}
-
 		updateStatus(ctx);
-	});
-
-	// Persist preset state
-	pi.on("turn_start", async () => {
-		if (activePresetName) {
-			pi.appendEntry("preset-state", { name: activePresetName });
-		}
 	});
 }

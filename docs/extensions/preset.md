@@ -2,20 +2,20 @@
 
 - **Install:** Bundled local extension, synced by `scripts/sync-pi-config.mjs`.
 - **Purpose:** Switches named model, thinking, tool, and instruction presets.
-- **Source:** Pi's official [`preset.ts` example](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/preset.ts), with local `excludeTools` support.
+- **Source:** [Local extension](../../extensions/preset.ts), adapted from [Pi’s example](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/preset.ts).
 
-### Usage
-Run `/preset` without an argument to open the selector. `pi --preset <name>` applies a preset at startup.
+### Pick a tool set
 
-```text
-/preset nano
-/preset standard
-/preset agents
-```
-- `nano` keeps core coding tools, web fetch, and everyday Hindsight memory tools; it excludes delegation, repository exploration, and administrative tools.
-- `standard` adds web, repository exploration, and Hindsight tools while excluding delegation and low-frequency maintenance tools. MCP not active.
-- `agents` enables the advanced toolset for delegation; it intentionally excludes not relevant tools for coding.
+Start with `pi --preset standard`. In Pi, type `/preset` to choose, `/preset agents` to switch directly or `Ctrl+Shift+U` to cycle. Choose `(none)` to undo the preset.
 
-`excludeTools` is resolved against `pi.getAllTools()` at activation time, so new tools join both presets automatically.
+Pi remembers your choice on the current session branch. Starting with `--preset` overrides that choice.
 
-The extension changes the active model tool surface immediately; it does not unload extension code.
+| Preset | What changes |
+|---|---|
+| `nano` | Keeps everyday editing, web and memory tools. Hides MCP, delegation, repository exploration and most memory administration. |
+| `standard` | Keeps repository exploration and more memory tools. Still hides MCP and delegation. |
+| `agents` | Allows MCP and delegation. Excludes only LiteLLM skill creation and deletion. |
+
+The [stack presets](../../presets.json) filter **active** tools. Switching restores tools the previous preset hid without waking unrelated inactive tools. Extensions can still activate tools later. Presets aren’t a security boundary.
+
+For custom presets, use `~/.pi/agent/presets.json` (replaced on sync) or `.pi/presets.json` in a trusted project. Project entries override global ones by name. Use `excludeTools` to hide tools or `tools` to request an explicit list, including inactive tools.
