@@ -1,6 +1,6 @@
 ---
 name: upgrade-review
-description: "Review a dependency update in this Pi stack: identify important upstream changes, assess compatibility and security impact, discover every relevant repository document without assuming its path, and update only documentation made inaccurate. Use for Renovate dependency-update branches or a package/skill update request."
+description: "Review Renovate branches, dependency PRs or package and skill version updates in this Pi stack. Check compatibility and security, correct stale docs and show developers useful new workflows."
 ---
 
 # Upgrade Review
@@ -34,6 +34,7 @@ For every package, prefer these sources in order:
 3. package registry metadata and repository links;
 4. only when needed, upstream issues or pull requests that explain a release-note item.
 
+Check the target version’s Pi README, command list and defaults even if the headlines cover other products. For other dependencies, check the equivalent integration docs. Compare with the old version or tagged source before calling a feature new. If sources disagree, check the shipped behavior or flag the uncertainty.
 Do not infer behavior from a version number. Record source URLs and distinguish confirmed facts from missing release notes.
 
 Classify each confirmed change as one or more of:
@@ -59,21 +60,26 @@ Search the whole repository documentation and configuration surface for:
 - index and overview documents that link to or summarize the package;
 - integration docs describing a relationship between the updated package and another extension, skill, utility, script, or runtime.
 
-Start with `docs/`, `README.md`, tracked settings files, scripts, and local `.agents/skills/`, then expand only where search evidence indicates a dependency. Treat a document as in scope only when it contains an affected claim, setup path, integration, or discoverability entry. Do not rewrite unrelated documents or make speculative edits.
+Start with `docs/`, `README.md`, tracked settings, scripts and `.agents/skills/`. Follow integration links. Look for where a developer would try the feature, even if its name has no search hits.
 
 ### 4. Decide and edit
 
-For each in-scope document, compare its claims to the confirmed release changes:
+Ask both questions for each package:
 
-- update it when a claim is now inaccurate, incomplete in a materially misleading way, or omits a new required action/security constraint;
-- leave it unchanged when the update does not affect its documented claims;
-- update indexes only when a title, location, package identity, or concise summary is now inaccurate.
+1. **What stopped being true?** Fix stale instructions, changed defaults and missing setup or security requirements.
+2. **What can a developer do that the docs don’t show?** If a verified feature helps someone complete a task in this stack, add it where they’d look, even if nothing broke. Say when it needs an opt-in. If it predates the update, report it as an older documentation gap, not a release change.
 
-Keep changes minimal, practical, and documentation-first. Preserve existing install commands and useful caveats unless upstream evidence proves they changed. Never add generic release-note prose to permanent docs.
+Skip cosmetic fixes, unrelated products and tips already covered. Update an index only if its entry is missing or misleading. If neither question calls for an edit, explain why.
+
+**Write for a teammate.** Lead with what they want to do. Show the shortest working example and say what to expect. Put prerequisites before the command and warnings beside the step they affect. Use plain, friendly language. Cut hype, filler, repetition and release-note summaries.
+
+Keep edits focused. Preserve install commands and useful caveats unless upstream evidence proves they changed.
 
 If editing package pins, preserve alignment across all tracked configurations where that package is intentionally present. Do not modify the dependency version merely because this skill reviewed it; Renovate or the user owns that change.
 
 ### 5. Verify
+
+Give every doc one last edit. Can a teammate skim it, tell when to use the feature and try it without guessing? Fill in missing steps and cut anything that doesn’t help.
 
 1. Re-read every changed document and validate its claims against the cited primary sources.
 2. Validate changed JSON or JSON5 configuration when applicable.

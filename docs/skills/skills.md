@@ -32,7 +32,7 @@ Repository skills live in `.agents/skills/`; `scripts/sync-pi.mjs` mirrors them 
 
 | Skill | Category | Status | Notes |
 |---|---|---|---|
-| [upgrade-review](./upgrade-review.md) | Maintenance / diagnostics | Trial | Reviews Renovate dependency updates and updates only affected documentation. |
+| [upgrade-review](./upgrade-review.md) | Maintenance / diagnostics | Trial | Reviews dependency updates, fixes stale docs and explains useful new workflows. |
 | [skill-creator](./skill-creator.md) | Maintenance / diagnostics | Trial | Port Anthropic's draft/eval/review loop to Pi with paired runs and a feedback viewer. |
 
 ### Standalone skill packages
