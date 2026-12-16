@@ -4,9 +4,13 @@
 - **Purpose:** Improves Pi's terminal UI with a Powerline-style header, footer, and breadcrumb.
 - **Full docs:** [pi-powerline README](https://github.com/jwu/pi-powerline#readme)
 
-### Settings
+### Change the status line
 
-Configure it in global `~/.pi/agent/settings.json` or project `.pi/settings.json`:
+Run `/powerline info` to see current settings. Try `/powerline breadcrumb:hide` to hide the breadcrumb or `/powerline breadcrumb:inner` to bring it back.
+
+Use `/powerline footer:off` to hide the footer or `/powerline footer-mcp:off` to hide just MCP status. Replace `off` with `on` to restore either.
+
+For persistent settings, use `~/.pi/agent/settings.local.json` and sync again, or use a trusted project’s `.pi/settings.json`:
 
 ```json
 {
@@ -17,21 +21,6 @@ Configure it in global `~/.pi/agent/settings.json` or project `.pi/settings.json
   "header-info": true
 }
 ```
-
-Project settings override global settings.
-
-### Commands
-
-```text
-/powerline
-/powerline info
-/powerline breadcrumb:top|inner|hide
-/powerline footer:on|off
-/powerline header:on|off
-/powerline header-info:on|off
-```
-
-### Notes
 
 - Nerd Font icons are auto-detected; set `PI_NERD_FONTS=1` or `PI_NERD_FONTS=0` to force them.
 - `header-info` requires Pi `quietStartup: true` and only appears on startup/reload.
