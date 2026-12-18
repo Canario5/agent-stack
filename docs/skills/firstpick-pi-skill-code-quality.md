@@ -1,8 +1,6 @@
 ## code-quality
 
 - **Install:** `pi install npm:@firstpick/pi-skill-code-quality@x.x.x`
-- **Package:** `@firstpick/pi-skill-code-quality`
-- **Category:** Quality / review
 - **Full docs:** [code-quality README](https://github.com/Firstp1ck/pi-coding-agent-forge/tree/main/pi-skill-code-quality#readme)
 
 ### What it adds
@@ -13,7 +11,6 @@ Use it for:
 - code reviews and warning cleanup
 - linting, formatting, and quality gate setup
 - maintainability and complexity checks
-- Rust, TypeScript, Python, shell, and mixed repos
 
 ### Usage
 
