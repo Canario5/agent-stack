@@ -12,11 +12,9 @@ Helps identify and install relevant skills from the skills.sh ecosystem when a t
 
 ### Usage
 
-Use it for requests such as:
+> /skill:find-skills Find a skill for Playwright accessibility tests. Compare sources before installing anything.
 
-```text
 Find a skill for Playwright accessibility testing.
-```
 
 It uses the Skills CLI:
 
