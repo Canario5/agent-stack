@@ -1,8 +1,6 @@
 ## llm-wiki
 
 - **Install:** `pi install npm:@micuintus/llm-wiki@x.x.x`
-- **Package:** `@micuintus/llm-wiki`
-- **Category:** Context / memory
 - **Full docs:** [llm-wiki README](https://github.com/micuintus/llm-wiki#readme)
 
 ### What it adds
@@ -47,31 +45,18 @@ What Pi should do:
 | Ingest a web chat | With the separate `@micuintus/ingest-web-chat` skill installed, import one selected chat URL into `raw-sources/conversations/`, then compile useful knowledge into topic pages. |
 | Ask the wiki | Read existing wiki pages and answer with links/citations where possible. |
 
-### Importing sessions and web chats
+### Import a conversation
 
-Pi sessions and web chats can be added to the wiki, but only when you ask for a specific one.
-
-**Pi sessions:** Ask for a specific session to be ingested, for example:
-
+Check for secrets before saving or committing transcripts. Name the specific Pi session you want to import, not your whole history.
 ```text
 /skill:llm-wiki ingest today's Pi session about the extension docs.
 ```
 
 Pi only imports the session you ask for. It can save useful decisions, problems, changed files, and outcomes to the wiki. It does not automatically archive all Pi chats.
 
-**Web chats:** Ask for a specific chat URL to be imported, for example:
-
-```text
-/skill:llm-wiki ingest this ChatGPT conversation into the project wiki: <url>
-```
-
-The `ingest-web-chat` skill is now a separate package: install it with `pi install npm:@micuintus/ingest-web-chat`. It imports one Claude.ai, ChatGPT, Gemini, or Le Chat conversation URL at a time. It does **not** require a Chrome DevTools MCP server. Instead, you start a normal Chrome browser with a special `--remote-debugging-port` option, sign in normally, and the import script connects to that browser through Chrome's built-in debugging API (CDP) to read the visible chat page. The extracted chat is saved into `llm-wiki/raw-sources/conversations/`. From there, the `llm-wiki` workflow can compile it into topic pages.
-
-Use these recipes when a specific session or chat contains durable knowledge worth preserving, not as a general transcript backup system.
+Web chats require a separate package: `pi install npm:@micuintus/ingest-web-chat`. It reads a selected conversation through a signed-in Chrome debugging session, not an MCP server. Review the saved source before asking Pi to turn it into wiki pages.
 
 ### Notes
-
-- This is a pure skill package: no CLI, server, database, or Obsidian dependency.
 - Wiki files live as markdown, usually under `llm-wiki/` in the project.
 - This complements project docs; it does not replace README or user-facing documentation.
 - The skill expects `SCHEMA.md`, `index.md`, `log.md`, and `raw-sources/` conventions once a wiki exists.
