@@ -1,74 +1,36 @@
-## Skills CLI
+# Skills CLI
 
-Repository: https://github.com/vercel-labs/skills
 
-### Purpose
+Use [Skills CLI](https://github.com/vercel-labs/skills) for plain `SKILL.md` skills, not npm Pi extensions (which belong in `settings.json`). Run it with `npx`; project installs for Pi go in `.agents/skills/`, while global installs are separate. This repo's sync script mirrors project skills into Pi's global skills directory.
 
-`skills` is the CLI for installing, listing, updating, removing, and creating Agent Skills from GitHub repositories, local paths, and other supported sources.
+### Update one skill
 
-Use it when a skill is distributed as plain `SKILL.md` files instead of as a Pi extension package in `settings.json`.
+From the repo root:
 
-### Pi compatibility
+```sh
+npx skills update -p find-skills -y
+git diff -- .agents/skills/find-skills skills-lock.json
 
-Pi is a supported target. In this repo, `npx skills add <owner/repo> <skill-name> --agent pi --copy -y` installs project skills under `.agents/skills/`. The CLI's own global install location is separate; `scripts/sync-pi.mjs` mirrors this repo's project skills into Pi's `~/.pi/agent/skills/` directory.
+Other useful commands:
 
-Keep `.agents/skills/` as the repo's single skill directory.
-
-### Install / run
-
-No separate install is required; run through `npx`:
-
-```bash
+```sh
 npx skills --help
-```
+npx skills list --json
+npx skills init <skill-name>
 
-Telemetry can be disabled per command with environment variable:
+`skills init` scaffolds a new skill; for repo-local skills, keep the resulting files in `.agents/skills/` and maintain them directly rather than adding a lock entry. Check the skill instructions, scripts, source and hash together. Use `npx skills update -p -y` only when you want every project skill updated.
 
-```bash
-# Linux, macOS, WSL, Git Bash
-printf '\nexport DISABLE_TELEMETRY=1\n' >> ~/.bashrc
-```
-```powershell
-# Windows PowerShell
-setx DISABLE_TELEMETRY 1
-```
+### Add a skill
 
-Restart the terminal after setting it.
+List the available skills first. Review the source before copying anything into the repo. Replace the placeholders below:
 
-### Common commands
-
-```bash
+```text
 npx skills add <owner/repo> --list
 npx skills add <owner/repo> --skill <skill-name> --agent pi --copy -y
-npx skills list --json
-npx skills update --agent pi -p -y
-npx skills remove <skill-name> --agent pi -y
-npx skills init my-skill
 ```
 
-### Tracking convention
+Check `.agents/skills/` and the lockfile, then update the [skill index](../skills/skills.md). Preview [stack sync](../../README.md#set-up-your-machine) before replacing the global skills directory.
 
-Track the files for upstream skills installed with the Skills CLI:
-
-- `.agents/skills/<skill-name>/` — copied skill files discovered by Pi.
-- `skills-lock.json` — upstream source, path, and computed hash for CLI-managed skills.
-- `docs/skills/<skill-name>.md` and `docs/skills/skills.md` — human-facing notes and index entry.
-
-Custom skills also live in `.agents/skills/` and are tracked as ordinary repo files, but do not belong in `skills-lock.json` unless installed and managed by the Skills CLI.
-
-Do not put skill sources in `settings.json` unless they are npm Pi extension packages.
-
-### Update workflow
-
-Run from the repo root, optionally naming one skill to update, then review the diff:
-
-```bash
-npx skills update --agent pi -p -y
-# or update only find-skills
-npx skills update --agent pi -p find-skills -y
-```
-
-
-### Local modifications
-
-Avoid editing CLI-managed `.agents/skills/` files if you want clean upstream updates. Custom skills in `.agents/skills/` are maintained directly in this repository.
+- **Local skills:** keep them in `.agents/skills/` without lock entries. Don’t patch managed copies unless you intend to maintain a fork.
+- **Remove:** `npx skills remove <skill-name> --agent pi -y`. Review the deletion and lockfile before syncing.
+- **Telemetry:** set `DISABLE_TELEMETRY=1` in the environment before running the CLI.
