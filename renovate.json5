@@ -64,7 +64,6 @@
     {
       groupName: 'Firstpick Pi skills',
       matchPackageNames: [
-        '@firstpick/pi-skill-tech-deep-dive',
         '@firstpick/pi-skill-code-quality',
         '@firstpick/pi-skill-repo-explorer',
       ],
