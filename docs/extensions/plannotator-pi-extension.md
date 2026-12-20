@@ -49,6 +49,7 @@ Ask Pi to list open reviews or close one by ID. Closing keeps unsent comments as
 Install the [Plannotator CLI](../external-utilities/plannotator-cli.md). Before running `plannotator inbox`, set `PLANNOTATOR_INBOX_CONNECT=0` to skip automatic agent connections. Inbox can add instructions to connected agents’ files, including this stack’s `~/.pi/agent/AGENTS.md`.
 
 Run `plannotator inbox` once. After that, open it from Pi with `/plannotator-inbox`.
+Inbox question cards can show attached pictures before their explanation. Open a picture full screen to step through images, add a markup or Box comment, or pick an answer. The Inbox’s Artifacts page also lets you mark files Key, archive them, or move them to Trash (which auto-empties after 30 days).
 
 To let Pi send questions and read replies, set `PLANNOTATOR_INBOX_TOOL=1` before starting a new interactive session. Replies reach Pi when it’s idle. This tool is separate from the review tool; both are off by default.
 
