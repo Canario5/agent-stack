@@ -1,68 +1,41 @@
-## Pi skills
+# Pi skills
 
-Skills are documented as a lightweight registry: what each package adds, when to use it, and the caveats worth remembering later. Keep upstream docs as the source of truth for full behavior.
+Use `/skill:name` to choose a skill explicitly. For example, `/skill:repo-explorer Trace the login flow`. If a skill is missing, check its source below before reinstalling anything.
 
-### Maintenance workflow
+## Local skills
 
-Update Skills CLI-managed project skills from the repo root, then review the diff. Name a skill to update only that one:
+Sync mirrors `.agents/skills/` into `~/.pi/agent/skills/`. Edit the repo copy.
 
-```bash
-npx skills update --agent pi -p -y
-npx skills update --agent pi -p find-skills -y
-```
+- [upgrade-review](./upgrade-review.md) — review a dependency update and fix the docs. Hidden from the catalog; invoke by name.
+- [skill-creator](./skill-creator.md) — write and test skills against a baseline.
 
+## Standalone skill packages
 
-### Categories
+Both Pi settings files pin these packages. For standalone installs, replace `x.x.x` in the guides with the version in [settings.json](../../settings.json).
 
-| Category | Use for |
+- [repo-explorer](./firstpick-pi-skill-repo-explorer.md) — find where a feature lives.
+- [code-quality](./firstpick-pi-skill-code-quality.md) — review a diff or plan a refactor.
+- [llm-wiki](./micuintus-llm-wiki.md) — turn sources into linked Markdown notes.
+
+## Skills CLI
+
+These skills also live in `.agents/skills/`. Use the [Skills CLI workflow](../external-utilities/skills-cli.md) to update them and [skills-lock.json](../../skills-lock.json) together.
+
+| Skill | Use it for |
 |---|---|
-| Discovery / understanding | Finding key files, symbols, architecture, and onboarding context. |
-| Planning / decision support | Choosing tools, designing changes, and checking trade-offs before implementation. |
-| Quality / review | Code review, standards, maintainability, and safe cleanup. |
-| Context / memory | Project memory and knowledge management. |
-| Maintenance / diagnostics | Setup checks, upgrades, reset workflows, and health checks. |
-| Orchestration | Delegating work to agents, sessions, dashboards, or review flows. |
-| Annotation / review UI | Browser-based annotation, plan review, and code review feedback. |
+| [find-skills](./find-skills.md) | Search the skills.sh catalog. |
+| `modern-javascript-patterns` | Practical ES6+ and functional patterns for refactoring and implementing JavaScript. |
+| `responsive-design` | Build responsive interfaces with mobile-first layouts, container queries, and fluid sizing. |
+| `auth-implementation-patterns` | Guidance for JWT, OAuth2, sessions, and role-based access control. |
+| `react-state-management` | Guidance for local, global, and server state with Redux Toolkit, Zustand, Jotai, and React Query. |
+| `code-review-excellence` | Constructive, systematic code review practices for finding issues and sharing actionable feedback. |
+| `typescript-advanced-types` | Guidance on generics, conditional and mapped types, and reusable type utilities. |
+| `javascript-testing-patterns` | Testing strategies with Jest, Vitest, Testing Library, and TDD workflows. |
+| `debugging-strategies` | Systematic root-cause analysis and profiling strategies for bugs and unexpected behavior. |
 
-New skills start as **Trial** until they prove useful in normal Pi work.
+## Extension-provided skills
 
-### Local skills
-
-Repository skills live in `.agents/skills/`; `scripts/sync-pi.mjs` mirrors them into Pi's global `~/.pi/agent/skills/` directory.
-
-| Skill | Category | Status | Notes |
-|---|---|---|---|
-| [upgrade-review](./upgrade-review.md) | Maintenance / diagnostics | Trial | Reviews dependency updates, fixes stale docs and explains useful new workflows. |
-| [skill-creator](./skill-creator.md) | Maintenance / diagnostics | Trial | Port Anthropic's draft/eval/review loop to Pi with paired runs and a feedback viewer. |
-
-### Standalone skill packages
-
-Skills installed mainly as skills get an index entry; add a separate page only when repo-specific usage or caveats are useful.
-
-| # | Skill | Package | Category | Status | Notes |
-|---:|---|---|---|---|---|
-| 1 | [llm-wiki](./micuintus-llm-wiki.md) | `@micuintus/llm-wiki` | Context / memory | Trial | Build a separate markdown knowledge wiki from saved articles, chats, notes, and project sources. |
-| 2 | [repo-explorer](./firstpick-pi-skill-repo-explorer.md) | `@firstpick/pi-skill-repo-explorer` | Discovery / understanding | Needs adaptation | Useful idea, but upstream workflow may need Pi-specific cleanup before regular use. |
-| 3 | [tech-deep-dive](./firstpick-pi-skill-tech-deep-dive.md) | `@firstpick/pi-skill-tech-deep-dive` | Planning / decision support | Trial | Use before choosing libraries, frameworks, tools, APIs, models, or architecture. |
-| 4 | [code-quality](./firstpick-pi-skill-code-quality.md) | `@firstpick/pi-skill-code-quality` | Quality / review | Needs adaptation | Review before relying on it; upstream assumptions may not fit this setup. |
-| 5 | [find-skills](./find-skills.md) | `vercel-labs/skills` (`find-skills`) | Discovery / workflow extension | Trial | Find and install reusable skills from the skills.sh ecosystem. |
-| 6 | `modern-javascript-patterns` | `wshobson/agents` (`modern-javascript-patterns`) | JavaScript / development | Trial | Practical ES6+ and functional patterns for refactoring and implementing JavaScript. |
-| 7 | `responsive-design` | `wshobson/agents` (`responsive-design`) | Design / frontend | Trial | Build responsive interfaces with mobile-first layouts, container queries, and fluid sizing. |
-| 8 | `auth-implementation-patterns` | `wshobson/agents` (`auth-implementation-patterns`) | Security / authentication | Trial | Guidance for JWT, OAuth2, sessions, and role-based access control. |
-| 9 | `react-state-management` | `wshobson/agents` (`react-state-management`) | React / frontend | Trial | Guidance for local, global, and server state with Redux Toolkit, Zustand, Jotai, and React Query. |
-| 10 | `code-review-excellence` | `wshobson/agents` (`code-review-excellence`) | Quality / review | Trial | Constructive, systematic code review practices for finding issues and sharing actionable feedback. |
-| 11 | `typescript-advanced-types` | `wshobson/agents` (`typescript-advanced-types`) | TypeScript / development | Trial | Guidance on generics, conditional and mapped types, and reusable type utilities. |
-| 12 | `javascript-testing-patterns` | `wshobson/agents` (`javascript-testing-patterns`) | Testing / JavaScript | Trial | Testing strategies with Jest, Vitest, Testing Library, and TDD workflows. |
-| 13 | `debugging-strategies` | `wshobson/agents` (`debugging-strategies`) | Debugging | Trial | Systematic root-cause analysis and profiling strategies for bugs and unexpected behavior. |
-
-`Needs adaptation` means the skill looks useful, but its upstream instructions should be reviewed or adjusted before relying on it as a normal workflow.
-
-### Extension-provided skills
-
-Skills bundled with broader Pi extensions. List them here for discoverability, but keep detailed behavior in the extension docs.
-
-| # | Skill | Provided by | Category | Status | Notes |
-|---:|---|---|---|---|---|
-| 1 | `pi-subagents` | [`pi-subagents`](../extensions/pi-subagents.md) | Orchestration | Core | Delegate to helper agents, scripted workflows, parallel runs, and async work. |
-
-Rule of thumb: standalone skill package = table row; add its own page only when it has repo-specific usage notes or caveats. Extension-provided skill = table row only, linked back to the extension docs.
+- [Pi Subagents](../extensions/pi-subagents.md): `pi-subagents` for delegation and `council-mode` for comparing advice.
+- [Ponytail](../extensions/ponytail.md): `ponytail`, `ponytail-review` and `ponytail-audit`.
+- [Hindsight](../extensions/pi-hindsight.md): `hindsight-memory-doctor` for missing or unexpected memories.
+- [Plannotator](../external-utilities/plannotator-cli.md): `/skill:plannotator` for the CLI reference.
