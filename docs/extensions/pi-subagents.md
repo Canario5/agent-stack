@@ -16,7 +16,7 @@ To launch one child directly, use `/run <agent> [task]`. No workflow or custom r
 /run reviewer "Check docs/extensions/pi-subagents.md for conflicting instructions. Report findings with line numbers. Don’t edit files or run commands."
 ```
 
-The reviewer reports back to the main session. Pi may load the full tool through `subagents_enable` first. The [stack workflow](../../global-workflow.md) allows up to four concurrent helpers when useful. Keep one writer per checkout.
+The reviewer reports back to the main session. The [stack workflow](../../global-workflow.md) allows up to four concurrent helpers when useful. Keep one writer per checkout.
 
 | Need | Agent |
 |---|---|
@@ -75,6 +75,6 @@ Trusted project roles override user roles in `~/.pi/agent/agents/`, which overri
 
 Try `/parallel-review` for independent reviews or `/parallel-research` for local and upstream evidence. For custom sequences, see `/subagents-guide workflows`. The old `/chain`, `/parallel`, and `/run-chain` commands are no longer available.
 
-For a one-off workflow, Pi writes a `js workflow` block and calls `subagent({ workflow: true })` in the same reply. `return` sends results to the parent conversation, not a file. To save a report, set `output` on the child run; relative paths go to run artifacts.
+For a one-off workflow, Pi writes a `js workflow` block and calls `subagent_workflow` in the same reply. `return` sends results to the parent conversation, not a file. To save a report, set `output` on the workflow options; relative paths go to run artifacts.
 
 Save reusable prompts in `.pi/prompts/` for a project or `~/.pi/agent/prompts/` for all projects. Leave runtime files in `.pi/subagents/` alone.
