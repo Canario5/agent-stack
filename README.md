@@ -1,101 +1,74 @@
-# Pi harness stack config
+# Pi harness stack
 
-A small, practical home for the Pi extensions, skills, MCP config, and related external utilities I use.
+This repo pins Pi and its CLI tools with Mise, then syncs your global Pi settings, extension list, MCP configuration, instructions and skills. Start with [machine setup](#set-up-your-machine), [updates](#update-and-verify) or [devcontainers](#devcontainers).
 
-## TLDR: Quick usage
+[Extensions](docs/extensions/extensions.md) · [Skills](docs/skills/skills.md) · [CLI tools](docs/external-utilities/external-utilities.md)
 
-> **Warning:** `sync-pi.mjs` writes to your global `~/.pi/agent/` directory and replaces several existing configs, including `mcp-adapter.json` (custom MCP entries are not merged) and the global skills directory. Back up your config first; use `--dry-run` to preview affected files.
+## Set up your machine
 
-- `node scripts/sync-pi.mjs` — install or update Pi, CLI tools (with [Mise](./docs/external-utilities/mise.md)) and sync Pi configs.
-- `update-pi-stack` — for devcontainers simplified command - it git pull files + run sync-pi.mjs
+Install **Node.js 22.19+** with **npm 10+** and [activate Mise](docs/external-utilities/mise.md). From the repo root, preview the commands and file paths:
 
-- There are three tool presets: `pi --preset nano` for minimal context polution, `pi --preset standard` for everyday work, and `pi --preset agents` for advanced tools; switch them dynamically with `/preset`
-- Memory retention can be temporarily disabled for the next session with `/hindsight:next-opt-out`
+```sh
+node scripts/sync-pi.mjs --dry-run
+```
 
-**Required**:
-- Node.js required for the sync scripts.
-- Mise is required on pc hosts and must be activated in your shell; in devcontainers for Bash is Mise installed and activated automatically. See [Mise setup](docs/external-utilities/mise.md).
-- A reachable Hindsight server is required for memory operations.
+**Back up `~/.pi/agent/` before syncing.** Sync replaces the [files listed below](#change-settings-without-losing-them), including custom MCP entries and the **entire** `skills/` directory. It also sets global Mise tool versions and `NO_ANON_PING=1` for Plannotator.
 
-## Layout
+Before starting Pi, check the server and project bank in [hindsight.jsonc](hindsight.jsonc). This stack points at a specific memory server, not a local service installed by sync.
 
-- `scripts/sync-pi.mjs` — public sync command; also creates `update-pi-stack` for devcontainers.
-- `scripts/install-tools.mjs` — internal Mise manifest synchronizer and tool installer.
-- `scripts/sync-pi-config.mjs` — internal settings, MCP, and skills synchronizer.
-- `scripts/install-devcontainer.sh` — VS Code dotfiles entry point.
-- `settings.json` — tracked default Pi settings and extension packages for the stack.
-- `settings.devcontainer.json` — tracked full Pi config used by `scripts/sync-pi.mjs --devcontainer`.
-- `mise.toml` — tracked cross-platform versions for Pi and supporting CLIs.
-- `mcp-adapter.json` — tracked MCP adapter config, synced to Pi's global agent directory.
-- `hindsight.jsonc` — tracked global Pi Hindsight memory configuration.
-- `settings.local.example.json` — example for `~/.pi/agent/settings.local.json` machine-local overrides.
-- `.agents/skills/` — canonical repo skill directory, synced into Pi's global `~/.pi/agent/skills/` by `scripts/sync-pi.mjs`.
-- `extensions/preset.ts` and `presets.json` — official Pi preset extension and the tracked `nano`/`standard`/`agents` definitions.
-- `extensions/plannotator-control.ts` — local [Plannotator plan-mode connector](docs/extensions/plannotator-control.md).
-- `global-workflow.md` — global routing/delegation policy, synced to `~/.pi/agent/AGENTS.md`.
-- `skills-lock.json` — Skills CLI lockfile for upstream-managed skills installed in `.agents/skills/`.
-- `docs/` — notes for extensions, skills, and external utilities.
-
-Keep active Pi config files at the repo root. Do not put `settings.json`, `settings.devcontainer.json`, or `mcp-adapter.json` under `.pi/` in this repo unless you intentionally want Pi to treat the repo as a project-local Pi config root and create local runtime state such as `.pi/npm/`.
-
-## Sync Pi on a normal machine
-
-Install the pinned Pi harness and CLI tools to Mise's global config and write the active Pi config:
-
-```bash
+```sh
 node scripts/sync-pi.mjs
-```
-Add --dry-run to preview changes first.
-
-
-It syncs:
-
-```text
-Mise global [tools] entries declared in mise.toml
-~/.pi/agent/settings.json
-~/.pi/agent/mcp-adapter.json
-~/.pi/agent/hindsight.jsonc
-~/.pi/agent/skills/
-~/.pi/agent/extensions/preset.ts
-~/.pi/agent/extensions/plannotator-control.ts
-~/.pi/agent/presets.json
-~/.pi/agent/AGENTS.md
+pi --preset standard
 ```
 
-Use `mise current` to see the selected tool versions and `mise cfg` to inspect the active configuration. **Important: activate Mise in your shell after syncing so `pi` and its supporting CLIs are on `PATH`**, then restart the terminal; see the [Mise setup notes](docs/external-utilities/mise.md). Versions are pinned in `mise.toml`, and Renovate tracks them.
+Use `/login` to sign in and `/model` to choose a model if the configured OpenAI Codex default isn’t available to you.
 
-## Local extras
+- **Tools:** `standard` includes repository exploration. Switch with `/preset agents` for subagents and MCP, or `/preset nano` for fewer tools. [Presets](docs/extensions/preset.md) filter active tools, not permissions.
+- **Memory:** [Hindsight](docs/extensions/pi-hindsight.md) needs a reachable server. `/hindsight:next-opt-out` skips automatic retention for the next completed run only, not the whole session.
+- **Plan approval:** To prevent [Plannotator](docs/extensions/plannotator-pi-extension.md) from auto-approving when the review UI is unavailable, set `PLANNOTATOR_PLAN_AUTO_APPROVE=0` before launching Pi. Don’t treat `executing` alone as human approval.
 
-For machine-specific overrides, copy the example file to Pi's global agent directory:
+## Update and verify
 
-```bash
-cp settings.local.example.json ~/.pi/agent/settings.local.json
+On a host, pull the changes you want, preview with `node scripts/sync-pi.mjs --dry-run`, then rerun `node scripts/sync-pi.mjs`. Restart Pi. For config and skills only, use `--skip-install`; it skips Mise, **not** the file replacements.
+
+| What to check | Command |
+|---|---|
+| Which Pi is running? | `pi --version` should match [mise.toml](mise.toml). If Pi is missing or wrong, reopen the shell and check `mise current` and `mise cfg`. |
+| Did the package pins change? | `pi list` shows **configured** packages. Compare with the settings file for your environment. |
+| Did an extension fail to install? | After syncing, run `pi update --extensions` to reconcile packages and surface errors. Exact pins stay pinned. Bare `pi update` targets Pi itself, not the stack. |
+
+For a Renovate branch, run [`/skill:upgrade-review`](docs/skills/upgrade-review.md) to check compatibility and documentation before adopting the new pins.
+
+## Change settings without losing them
+
+For machine-only changes, copy [settings.local.example.json](settings.local.example.json) to `~/.pi/agent/settings.local.json` if it doesn’t exist. Edit it and sync again. Local values override tracked settings, objects merge and arrays combine. This doesn’t merge custom MCP entries.
+
+For shared changes, edit the source here. [sync-pi-config.mjs](scripts/sync-pi-config.mjs) writes these paths under `~/.pi/agent/`:
+
+| Repository source | Destination |
+|---|---|
+| `settings.json` **or** `settings.devcontainer.json` with `--devcontainer` | `settings.json` (then includes local overrides) |
+| `mcp-adapter.json`, `hindsight.jsonc`, `presets.json` | Same filenames |
+| `extensions/preset.ts`, [Plannotator connector](docs/extensions/plannotator-control.md) | `extensions/preset.ts`, `extensions/plannotator-control.ts` |
+| `global-workflow.md` | `AGENTS.md` |
+| `.agents/skills/` | `skills/` (replaced, not merged) |
+
+Keep shared package pins aligned in both settings files. The devcontainer file is a complete configuration, not an overlay. Keep configs at the repo root: Pi treats `.pi/` as project configuration and can create local state such as `.pi/npm/`.
+
+[install-tools.mjs](scripts/install-tools.mjs) reads Pi and CLI versions from `mise.toml`. For [Skills CLI](docs/external-utilities/skills-cli.md) updates, review `.agents/skills/` and `skills-lock.json` together; sync copies the skills, not the lockfile.
+
+## Devcontainers
+
+Use a container with Bash, Node.js 22.19+, npm 10+, Git and curl. Add these entries to VS Code’s **User Settings (JSON)**:
+
+```json
+{
+  "dotfiles.repository": "https://github.com/Canario5/agent-stack.git",
+  "dotfiles.targetPath": "~/agent-stack",
+  "dotfiles.installCommand": "scripts/install-devcontainer.sh"
+}
 ```
 
-Then edit `~/.pi/agent/settings.local.json`. It is merged by `scripts/sync-pi.mjs` after the selected tracked config.
+On creation, VS Code clones the repo. The script installs Mise if missing, sets up Bash and runs the same sync with `--devcontainer`, using `settings.devcontainer.json`.
 
-## Devcontainer dotfiles setup
-
-Add this to VS Code User Settings JSON (`CTRL+SHIFT+P -> Preferences: Open User Settings (JSON)`)
-```
-"dotfiles.repository": "https://github.com/Canario5/agent-stack.git",
-"dotfiles.targetPath": "~/agent-stack",
-"dotfiles.installCommand": "scripts/install-devcontainer.sh",
-```
-
-When VS Code creates a devcontainer, it clones this repo to `~/agent-stack` and runs the install command from there.
-If Mise is absent, the setup installs it user-locally with Mise's [official Bash installer](https://mise.jdx.dev/installing-mise.html). It then installs the pinned tools, syncs Pi config, configures Bash activation, and creates `update-pi-stack`.
-
-**Update in existing devcontainer**
-
-```bash
-update-pi-stack
-```
-
-It fast-forward pulls `~/agent-stack` and reapplies its pinned Pi, CLI tools, settings, MCP config, and skills.
-
-## Indexes
-
-- [`docs/extensions/extensions.md`](docs/extensions/extensions.md)
-- [`docs/skills/skills.md`](docs/skills/skills.md)
-- [`docs/external-utilities/external-utilities.md`](docs/external-utilities/external-utilities.md)
+To update, open a new Bash terminal in the container and run `update-pi-stack` (or `~/.pi/bin/update-pi-stack`). It pulls with `--ff-only` and repeats the sync.
