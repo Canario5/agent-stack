@@ -1,137 +1,45 @@
-## Drift
+# Drift
 
-Repository: https://github.com/fiberplane/drift  
-Drift is Linux/macOS only.
+[Drift](https://github.com/fiberplane/drift) flags Markdown guides for review when linked code changes. It can’t tell whether the prose is accurate. Pi runs it as a shell command, not an extension. This stack doesn’t install it or run it in CI.
 
-### Purpose
+Use it for behavior you maintain here, such as `/preset`. For third-party extensions, use `upgrade-review` to compare pinned versions with upstream releases. Linking every guide to `settings.json` would flag unrelated package updates and still miss changes in upstream behavior.
 
-Drift is a documentation freshness check for markdown files. A doc can bind itself to source files or AST symbols. When the bound code changes, `drift check` reports the doc as stale so the agent or developer knows to update it.
+## Install where Pi runs commands
 
-Use it for docs that describe real implementation behavior: APIs, architecture notes, configuration guides, generated-context files, onboarding docs, and operational runbooks.
+Upstream ships macOS and Linux binaries. On Windows, use a Linux environment such as WSL or a devcontainer. Install with `brew install fiberplane/tap/drift` or pin a [release](https://github.com/fiberplane/drift/releases) with the installer:
 
-### Pi compatibility
-
-Drift works with Pi as an external CLI because its links live in the repository in `drift.lock`. Pi can read the docs, update linked code, run Drift commands, and fix stale docs as part of the same task.
-
-### Install
-
-Install latest or pin a specific version:
-
-```bash
-curl -fsSL https://drift.fp.dev/install.sh | sh -s -- --version vX.Y.Z
+```sh
+curl -fsSL https://drift.fp.dev/install.sh | sh -s -- --version v0.10.1
 ```
 
-On macOS or Linux with Homebrew:
+Check `drift --version` in the same shell Pi uses. The optional `npx skills add fiberplane/drift` installs workflow instructions, not the CLI. Skip it for manual or CI-only checks.
 
-```bash
-brew install fiberplane/tap/drift
-```
+## Try one guide
 
-Run the same installer or package-manager command later to update the CLI.
+Run from the project root. Start with `drift status` if the project already has a `drift.lock`. For example, the [preset guide](../extensions/preset.md) describes both the command implementation and the tool lists:
 
-Optional agent skill:
-
-```bash
-npx skills add fiberplane/drift
-```
-
-The CLI does the actual checking. The skill teaches compatible agents when to run `drift link`, `drift refs`, and `drift check`, so it is usually worth installing when your agent runtime supports skills. Skip it if you only run Drift manually/CI-only or want the smallest possible agent context.
-
-### Setup
-
-Per project. The global install only makes the `drift` command available. The useful state is the repo-local `drift.lock` file, which records doc-to-code bindings.
-
-Start with a small set of important docs:
-
-1. Pick markdown docs that describe concrete code behavior.
-2. Link each doc to the relevant files or symbols.
-3. Review and commit the generated `drift.lock`.
-4. Ask Pi to run `drift check` after code changes that may affect linked docs.
-5. Optionally add `drift check` to CI.
-
-Do not try to maintain one global Drift configuration for all Pi projects; each repository has different docs, source paths, and stale-doc risks.
-
-### Use with Pi
-
-Recommended flow:
-
-- Give Pi the implementation request and name the docs that must stay accurate.
-- Ask Pi to inspect current Drift bindings before editing code.
-- Let Pi update code and any affected linked docs.
-- Run `drift check` before final review.
-- If Drift reports stale docs, ask Pi to update the docs or refresh the bindings.
-
-Example request:
-
-```text
-Use Drift for this change: update the login token refresh behavior.
-
-Docs that must stay accurate:
-- docs/auth.md
-- docs/operations/session-expiry.md
-
-First inspect the Drift links for those docs. After the code change, update any affected docs and run drift check before finalizing.
-```
-
-Useful commands:
-
-```bash
-drift link docs/auth.md src/auth/login.ts
-drift link docs/auth.md src/auth/provider.ts#AuthConfig
-drift link docs/auth.md
+```sh
+drift link docs/extensions/preset.md extensions/preset.ts
+drift link docs/extensions/preset.md presets.json
 drift check
-drift status
-drift refs src/auth/login.ts
-drift unlink docs/auth.md src/auth/login.ts
 ```
 
-Command notes:
+`drift link` records signatures in the project’s `drift.lock`. Review and commit it with the guide if you adopt Drift. Link before changing code: the baseline includes uncommitted edits.
 
-- `drift link` adds or refreshes bindings in `drift.lock`.
-- `drift link docs/auth.md` refreshes all existing/inline anchors for that doc after the doc changes.
-- `drift check` checks all linked docs for staleness and exits non-zero when any doc is stale.
-- `drift status` shows current anchors from `drift.lock`.
-- `drift refs` shows which docs reference a file.
-- `drift unlink` removes a binding.
-- `src/auth/provider.ts#AuthConfig` links the doc to the `AuthConfig` symbol inside that file.
-- The same file or symbol can be linked from multiple docs.
+For a guide about just one function, use `extensions/preset.ts#loadPresets` instead of the whole TypeScript file. Drift ignores TypeScript formatting changes but compares JSON as raw content, so even reformatting `presets.json` can trigger review.
 
-### CI example
+## Review a change with Pi
 
-```yaml
-# .github/workflows/drift.yml
-name: Drift
-on: [push, pull_request]
-jobs:
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: fiberplane/drift@main
-      - run: drift check
-```
+> Before editing presets, run `drift refs extensions/preset.ts` and `drift refs presets.json`. After the change, run `drift check`. Compare each flagged guide with the diff, fix stale examples and report anything you couldn’t verify.
 
-Use `fetch-depth: 0` so Drift can compare linked docs against earlier code versions. This is usually fine for small or medium repos, but large repos may want to test whether a shallower checkout works before using it in CI.
+`drift check` exits 1 for stale links. Review **all** links for the guide before refreshing them:
 
-### Practical notes
+- **Guide needed edits:** update it, then run `drift link docs/extensions/preset.md`.
+- **Guide still accurate:** Drift can [refuse to refresh unchanged prose](https://github.com/fiberplane/drift/tree/v0.10.1/examples/relink-gate). Only after verifying the guide, run `drift link docs/extensions/preset.md --doc-is-still-accurate`. Don’t automate this override.
+- **Guide no longer covers a target:** remove only that link, for example `drift unlink docs/extensions/preset.md presets.json`.
 
-Keep Drift checks tied to documentation that matters. Do not link every markdown file just because it exists.
+Rerun `drift check` and review the `drift.lock` diff alongside the code and docs.
 
-Good review prompts:
+## Optional CI
 
-```text
-After changing the API handler, run drift refs for the edited files and update any linked docs.
-```
-
-```text
-Before finalizing, run drift check. If a doc is stale, update the doc rather than removing the link unless the doc no longer describes that code.
-```
-
-Notes:
-
-- Start with docs that reviewers or operators actually rely on.
-- Avoid broad links that make docs stale after unrelated code edits.
-- Put always-on engineering rules in `AGENTS.md`, for example: run relevant tests, run `drift check` when linked docs may be affected, and call out any stale docs that were not fixed.
-- Drift does not create Pi tools or Pi extensions; it is a repo CLI plus optional agent skill.
+Once the links prove useful locally, run `drift check` on a Linux runner after checkout and setup. The [setup action](https://github.com/fiberplane/drift/blob/v0.10.1/action.yml) defaults to the latest CLI; set its `version` input to match local use. Full Git history helps with blame, not detection. See the [CI example](https://github.com/fiberplane/drift/tree/v0.10.1#ci).
