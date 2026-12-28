@@ -31,12 +31,6 @@ Use `/login` to sign in and `/model` to choose a model if the configured OpenAI 
 
 On a host, pull the changes you want, preview with `node scripts/sync-pi.mjs --dry-run`, then rerun `node scripts/sync-pi.mjs`. Restart Pi. For config and skills only, use `--skip-install`; it skips Mise, **not** the file replacements.
 
-| What to check | Command |
-|---|---|
-| Which Pi is running? | `pi --version` should match [mise.toml](mise.toml). If Pi is missing or wrong, reopen the shell and check `mise current` and `mise cfg`. |
-| Did the package pins change? | `pi list` shows **configured** packages. Compare with the settings file for your environment. |
-| Did an extension fail to install? | After syncing, run `pi update --extensions` to reconcile packages and surface errors. Exact pins stay pinned. Bare `pi update` targets Pi itself, not the stack. |
-
 For a Renovate branch, run [`/skill:upgrade-review`](docs/skills/upgrade-review.md) to check compatibility and documentation before adopting the new pins.
 
 ## Change settings without losing them
